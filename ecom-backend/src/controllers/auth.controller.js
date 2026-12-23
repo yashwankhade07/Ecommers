@@ -1,0 +1,95 @@
+import User from "../models/user.model.js";
+import asyncHandler from "../utils/asyncHandler.js";
+import ApiResponse from "../utils/ApiResponse.js"
+import ApiError from "../utils/ApiError.js"
+import { generateAccessToken, generateRefreshToken, hashToken } from "../utils/generateTokens.js"
+import bcrypt from "bcryptjs"
+
+const registerUser = asyncHandler(async (req, res) => {
+
+    // req.body ->> data
+    // check exists in db or not
+    // create new user
+    // send res
+
+    const { username, email, password } = req.body
+
+    if (!username || !password || !email) {
+        throw new ApiError(400, "All feilds required")
+    }
+    const exists = await User.findOne(
+        {
+            $or: [{ email }, { username }]
+        }
+    )
+    if (exists) {
+        throw new ApiError(409, "user already exists")
+    }
+
+    const user = await User.create({
+        username: username,
+        email: email,
+        password: password
+    })
+    res.status(201).json(
+        new ApiResponse(201,
+            { user },
+            "user created successfully"
+        )
+    )
+})
+
+const loginUser = asyncHandler(async (req, res) => {
+
+    const { email, password } = req.body
+    if (!email || !password) {
+        throw new ApiError(400,"Invalid email or password")
+    }
+
+    const user = await User.findOne({
+        email
+    }).select("+password")
+    if (!user) {
+        throw new ApiError(401,"Invaliid credentials")
+    }
+
+    const isPasswordCorrect = await bcrypt.compare(password, user.password)
+    if (!isPasswordCorrect) {
+        throw new ApiError(401,"Invalid credentials")
+    }
+
+    const accessToken = generateAccessToken(user._id, user.role)
+    const refreshToken = generateRefreshToken(user._id, user.role)
+    const hashedRefreshToken = hashToken(refreshToken)
+
+    await User.findOneAndUpdate({
+        email: user.email
+    },
+        {
+            hashedRefreshToken: hashedRefreshToken
+        }
+    )
+
+    res.cookie("refreshToken", refreshToken, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "strict"
+    })
+    res.status(200).json(
+        new ApiResponse(200, {
+            user: {
+                username: user.username,
+                email: user.email,
+                role: user.role
+            },
+            accessToken: accessToken
+        })
+    )
+
+
+})
+
+export {
+    registerUser,
+    loginUser
+}

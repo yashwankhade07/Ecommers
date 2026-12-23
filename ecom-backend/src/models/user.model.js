@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs"
+import { type } from "node:os";
 
 const userSchema = new mongoose.Schema(
     {
@@ -68,6 +69,10 @@ const userSchema = new mongoose.Schema(
         },
         avatar: {
             type: String
+        },
+        hashedRefreshToken: {
+            type: String,
+            unique: true
         }
     },
     { timestamps: true })
