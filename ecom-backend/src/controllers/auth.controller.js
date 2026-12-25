@@ -38,7 +38,6 @@ const registerUser = asyncHandler(async (req, res) => {
         )
     )
 })
-
 const loginUser = asyncHandler(async (req, res) => {
 
     const { email, password } = req.body
@@ -75,6 +74,11 @@ const loginUser = asyncHandler(async (req, res) => {
         secure: process.env.NODE_ENV === "production",
         sameSite: "strict"
     })
+    res.cookie("accessToken", accessToken, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "strict"
+    })
     res.status(200).json(
         new ApiResponse(200, {
             user: {
@@ -88,8 +92,34 @@ const loginUser = asyncHandler(async (req, res) => {
 
 
 })
+const logoutUser = asyncHandler(async (req, res) => {
+    await User.findByIdAndUpdate(
+        req.user._id,
+        {
+            $set: {
+                hashedRefreshToken: undefined
+            }
 
+        },
+        {
+            returnDocument: "after"
+        }
+
+    )
+
+    const options = {
+        httpOnly: true,
+        secure: true
+    }
+
+    return res
+        .status(200)
+        .clearCookie("accessToken", options)
+        .clearCookie("refreshToken", options)
+        .json(new ApiResponse(200, {}, "User Logged Out"))
+})
 export {
     registerUser,
-    loginUser
+    loginUser,
+    logoutUser,
 }

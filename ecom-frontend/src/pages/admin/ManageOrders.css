@@ -1,0 +1,335 @@
+.manage-orders {
+    width: 100%;
+    padding: 10px;
+}
+
+/* Header */
+
+.orders-page-header {
+    margin-bottom: 30px;
+}
+
+.orders-page-header h1 {
+    font-size: 27px;
+    margin-bottom: 8px;
+}
+
+.orders-page-header p {
+    color: #777;
+    font-size: 14px;
+}
+
+/* Statistics */
+
+.order-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin-bottom: 30px;
+}
+
+.order-stat-card {
+    background: white;
+    padding: 22px;
+    border: 1px solid #e5e5e5;
+    border-radius: 8px;
+}
+
+.order-stat-card p {
+    color: #777;
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+
+.order-stat-card h2 {
+    font-size: 25px;
+    color: #171d27;
+}
+
+/* Controls */
+
+.orders-controls {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.orders-controls input {
+    width: 350px;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    outline: none;
+}
+
+.orders-controls select {
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: white;
+    outline: none;
+}
+
+/* Table */
+
+.orders-table-container {
+    width: 100%;
+    overflow-x: auto;
+    background: white;
+    border: 1px solid #e5e5e5;
+    border-radius: 8px;
+}
+
+.orders-table {
+    width: 100%;
+    min-width: 950px;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.orders-table th,
+.orders-table td {
+    padding: 15px;
+    border-bottom: 1px solid #eee;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.orders-table th {
+    background: #f5f6f8;
+    color: #555;
+}
+
+.orders-table td {
+    color: #444;
+}
+
+/* Customer */
+
+.order-customer {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.order-customer strong {
+    font-size: 13px;
+}
+
+.order-customer small {
+    color: #888;
+    font-size: 11px;
+}
+
+/* Payment Status */
+
+.payment-status,
+.order-badge {
+    padding: 6px 10px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.paid,
+.delivered {
+    background: #e5f6eb;
+    color: #21834a;
+}
+
+.pending,
+.processing {
+    background: #fff3d9;
+    color: #a16a00;
+}
+
+.shipped {
+    background: #e5efff;
+    color: #285da8;
+}
+
+.cancelled {
+    background: #ffe6e6;
+    color: #c03939;
+}
+
+/* View Button */
+
+.view-order-btn {
+    padding: 8px 13px;
+    background: #171d27;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+/* No Orders */
+
+.no-orders {
+    text-align: center;
+    padding: 35px !important;
+}
+
+/* Modal */
+
+.order-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 15px;
+    z-index: 200;
+}
+
+.order-modal {
+    width: 100%;
+    max-width: 500px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: white;
+    border-radius: 10px;
+    padding: 25px;
+}
+
+.order-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.order-modal-header h2 {
+    font-size: 21px;
+}
+
+.order-modal-header button {
+    background: transparent;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+/* Details */
+
+.order-details {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.order-details p {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    font-size: 13px;
+    color: #555;
+}
+
+.order-details strong {
+    color: #171d27;
+}
+
+/* Update Status */
+
+.update-order-status {
+    margin-top: 25px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.update-order-status label {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.update-order-status select {
+    padding: 11px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+}
+
+/* Modal Actions */
+
+.order-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 25px;
+}
+
+.order-modal-actions button {
+    padding: 11px 15px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.cancel-order-btn {
+    background: #ffe6e6;
+    color: #c03939;
+}
+
+.close-order-btn {
+    background: #171d27;
+    color: white;
+}
+
+/* Responsive */
+
+@media (max-width: 1000px) {
+
+    .order-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .manage-orders {
+        padding: 0;
+    }
+
+    .orders-page-header h1 {
+        font-size: 23px;
+    }
+
+    .order-stats {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .order-stat-card {
+        padding: 15px;
+    }
+
+    .order-stat-card h2 {
+        font-size: 20px;
+    }
+
+    .orders-controls {
+        flex-direction: column;
+    }
+
+    .orders-controls input {
+        width: 100%;
+    }
+
+    .orders-controls select {
+        width: 100%;
+    }
+
+    .order-modal {
+        padding: 18px;
+    }
+
+    .order-details p {
+        font-size: 12px;
+    }
+
+}

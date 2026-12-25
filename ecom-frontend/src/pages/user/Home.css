@@ -1,0 +1,261 @@
+.home-page {
+    width: 100%;
+    padding: 30px 6%;
+    color: #172033;
+}
+
+/* Hero */
+
+.home-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 40px;
+    padding: 55px;
+    background: #f3f4f6;
+    border-radius: 12px;
+    margin-bottom: 65px;
+}
+
+.hero-text {
+    flex: 1;
+}
+
+.hero-label {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: #64748b;
+}
+
+.hero-text h1 {
+    font-size: 48px;
+    line-height: 1.2;
+    margin: 18px 0;
+    color: #172033;
+}
+
+.hero-text p {
+    color: #64748b;
+    line-height: 1.7;
+    max-width: 450px;
+    margin-bottom: 25px;
+}
+
+.hero-btn,
+.promo-btn {
+    background: #172033;
+    color: white;
+    border: none;
+    padding: 13px 24px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.hero-btn:hover,
+.promo-btn:hover {
+    background: #334155;
+}
+
+.hero-image {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+}
+
+.hero-image img {
+    width: 100%;
+    max-width: 450px;
+    border-radius: 10px;
+    object-fit: cover;
+}
+
+/* Section Heading */
+
+.home-section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.home-section-heading h2 {
+    font-size: 27px;
+    margin-bottom: 7px;
+}
+
+.home-section-heading p {
+    color: #64748b;
+    font-size: 14px;
+}
+
+.view-all-btn {
+    background: transparent;
+    border: 1px solid #d1d5db;
+    padding: 10px 17px;
+    border-radius: 6px;
+    cursor: pointer;
+    color: #172033;
+    font-weight: 600;
+}
+
+.view-all-btn:hover {
+    background: #f3f4f6;
+}
+
+/* Categories */
+
+.home-categories {
+    margin-bottom: 65px;
+}
+
+.category-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+
+.home-category-card {
+    background: #f8fafc;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 25px;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.home-category-card:hover {
+    transform: translateY(-4px);
+    border-color: #94a3b8;
+}
+
+.category-icon {
+    font-size: 35px;
+    margin-bottom: 15px;
+}
+
+.home-category-card h3 {
+    font-size: 17px;
+    margin-bottom: 10px;
+}
+
+.home-category-card span {
+    color: #64748b;
+    font-size: 13px;
+}
+
+/* Products */
+
+.home-products {
+    margin-bottom: 65px;
+}
+
+.home-product-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 22px;
+}
+
+/* Promotional Banner */
+
+.home-promo {
+    background: #172033;
+    color: white;
+    padding: 45px;
+    border-radius: 12px;
+    margin-bottom: 65px;
+}
+
+.home-promo span {
+    color: #cbd5e1;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.home-promo h2 {
+    font-size: 32px;
+    margin: 15px 0;
+}
+
+.home-promo p {
+    color: #cbd5e1;
+    margin-bottom: 22px;
+}
+
+.promo-btn {
+    background: white;
+    color: #172033;
+}
+
+.promo-btn:hover {
+    background: #e2e8f0;
+}
+
+/* Responsive */
+
+@media (max-width: 1000px) {
+    .home-product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .category-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .hero-text h1 {
+        font-size: 38px;
+    }
+}
+
+@media (max-width: 650px) {
+    .home-page {
+        padding: 20px 4%;
+    }
+
+    .home-hero {
+        flex-direction: column;
+        padding: 28px 20px;
+        margin-bottom: 45px;
+    }
+
+    .hero-text h1 {
+        font-size: 34px;
+    }
+
+    .hero-image img {
+        max-width: 100%;
+    }
+
+    .category-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .home-category-card {
+        padding: 18px;
+    }
+
+    .home-section-heading h2 {
+        font-size: 22px;
+    }
+
+    .home-product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .home-promo {
+        padding: 30px 20px;
+    }
+
+    .home-promo h2 {
+        font-size: 26px;
+    }
+
+    .view-all-btn {
+        padding: 8px;
+        font-size: 12px;
+    }
+}

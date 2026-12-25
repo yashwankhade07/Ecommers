@@ -1,14 +1,23 @@
 import express from "express";
 import authRouter from "./routes/auth.routes.js";
+import productRouter from "./routes/product.routes.js";
 import errorMiddleware from "./middlewares/error.middleware.js";
 import cors from "cors"
+import cookieParser from "cookie-parser"
 
 const app = express()
 
 app.use(express.json())
-app.use(cors())
+app.use(cookieParser())
+app.use(cors(
+    {
+        origin: "http://localhost:5173",
+        credentials: true
+    }
+))
 
-app.use("/api/v1/auth",authRouter)
+app.use("/api/v1/auth", authRouter)
+app.use("/api/v1/product",productRouter)
 
 app.use(errorMiddleware)
 

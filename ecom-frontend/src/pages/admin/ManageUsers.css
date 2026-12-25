@@ -1,0 +1,285 @@
+.manage-users {
+    width: 100%;
+    padding: 10px;
+}
+
+/* Header */
+
+.users-header {
+    margin-bottom: 30px;
+}
+
+.users-header h1 {
+    font-size: 27px;
+    margin-bottom: 8px;
+}
+
+.users-header p {
+    color: #777;
+    font-size: 14px;
+}
+
+/* Statistics */
+
+.users-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-bottom: 30px;
+}
+
+.user-stat-card {
+    background: white;
+    padding: 22px;
+    border: 1px solid #e5e5e5;
+    border-radius: 8px;
+}
+
+.user-stat-card p {
+    color: #777;
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+
+.user-stat-card h2 {
+    font-size: 25px;
+    color: #171d27;
+}
+
+/* Search and Filter */
+
+.users-controls {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.users-controls input {
+    width: 350px;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    outline: none;
+}
+
+.users-controls select {
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: white;
+    outline: none;
+}
+
+/* Table */
+
+.users-table-container {
+    width: 100%;
+    overflow-x: auto;
+    background: white;
+    border: 1px solid #e5e5e5;
+    border-radius: 8px;
+}
+
+.users-table {
+    width: 100%;
+    min-width: 850px;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.users-table th,
+.users-table td {
+    padding: 15px;
+    border-bottom: 1px solid #eee;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.users-table th {
+    background: #f5f6f8;
+    color: #555;
+}
+
+.users-table td {
+    color: #444;
+}
+
+/* Status */
+
+.user-active,
+.user-inactive {
+    padding: 6px 10px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.user-active {
+    background: #e5f6eb;
+    color: #21834a;
+}
+
+.user-inactive {
+    background: #ffe6e6;
+    color: #c03939;
+}
+
+/* Actions */
+
+.user-actions {
+    display: flex;
+    gap: 7px;
+}
+
+.user-actions button {
+    padding: 7px 10px;
+    border: none;
+    border-radius: 4px;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.view-user-btn {
+    background: #e5efff;
+    color: #285da8;
+}
+
+.toggle-user-btn {
+    background: #fff3d9;
+    color: #a16a00;
+}
+
+.delete-user-btn {
+    background: #ffe6e6;
+    color: #c03939;
+}
+
+.no-users {
+    text-align: center;
+    padding: 35px !important;
+}
+
+/* Modal */
+
+.user-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 15px;
+    z-index: 200;
+}
+
+.user-modal {
+    width: 100%;
+    max-width: 450px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: white;
+    border-radius: 10px;
+    padding: 25px;
+}
+
+.user-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.user-modal-header h2 {
+    font-size: 21px;
+}
+
+.user-modal-header button {
+    background: transparent;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+/* User Details */
+
+.user-details {
+    display: flex;
+    flex-direction: column;
+    gap: 17px;
+}
+
+.user-details p {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    font-size: 13px;
+    color: #555;
+}
+
+.user-details strong {
+    color: #171d27;
+}
+
+.user-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 25px;
+}
+
+.close-user-btn {
+    padding: 11px 18px;
+    border: none;
+    border-radius: 5px;
+    background: #171d27;
+    color: white;
+    cursor: pointer;
+}
+
+/* Responsive */
+
+@media (max-width: 900px) {
+
+    .users-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .manage-users {
+        padding: 0;
+    }
+
+    .users-header h1 {
+        font-size: 23px;
+    }
+
+    .users-stats {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .user-stat-card {
+        padding: 16px;
+    }
+
+    .users-controls {
+        flex-direction: column;
+    }
+
+    .users-controls input,
+    .users-controls select {
+        width: 100%;
+    }
+
+    .user-modal {
+        padding: 18px;
+    }
+
+    .user-details p {
+        font-size: 12px;
+    }
+
+}

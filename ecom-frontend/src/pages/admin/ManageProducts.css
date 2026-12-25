@@ -1,0 +1,243 @@
+.manage-products {
+    width: 100%;
+    padding: 10px;
+}
+
+/* Header */
+
+.products-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    gap: 15px;
+}
+
+.products-header h1 {
+    font-size: 27px;
+    margin-bottom: 8px;
+}
+
+.products-header p {
+    color: #777;
+    font-size: 14px;
+}
+
+.create-product-btn {
+    background: #171d27;
+    color: white;
+    border: none;
+    padding: 13px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+/* Table */
+
+.products-table-container {
+    width: 100%;
+    overflow-x: auto;
+    background: white;
+    border: 1px solid #e5e5e5;
+    border-radius: 8px;
+}
+
+.products-table {
+    width: 100%;
+    min-width: 850px;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.products-table th,
+.products-table td {
+    padding: 16px;
+    border-bottom: 1px solid #eee;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.products-table th {
+    background: #f5f6f8;
+    color: #555;
+}
+
+.products-table td {
+    color: #444;
+}
+
+/* Status */
+
+.product-active,
+.product-inactive {
+    padding: 6px 10px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.product-active {
+    background: #e5f6eb;
+    color: #21834a;
+}
+
+.product-inactive {
+    background: #ffe6e6;
+    color: #c03939;
+}
+
+/* Actions */
+
+.product-actions {
+    display: flex;
+    gap: 7px;
+}
+
+.product-actions button {
+    padding: 7px 10px;
+    border: none;
+    border-radius: 4px;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.edit-btn {
+    background: #e5efff;
+    color: #285da8;
+}
+
+.status-btn {
+    background: #fff3d9;
+    color: #a16a00;
+}
+
+.delete-btn {
+    background: #ffe6e6;
+    color: #c03939;
+}
+
+/* Modal */
+
+.product-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 15px;
+    z-index: 200;
+}
+
+.product-modal {
+    width: 100%;
+    max-width: 500px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: white;
+    border-radius: 10px;
+    padding: 25px;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.modal-header h2 {
+    font-size: 21px;
+}
+
+.modal-header button {
+    border: none;
+    background: transparent;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.product-modal form {
+    display: flex;
+    flex-direction: column;
+}
+
+.product-modal label {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 7px;
+}
+
+.product-modal input,
+.product-modal textarea {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    outline: none;
+    margin-bottom: 17px;
+    font-size: 14px;
+}
+
+.product-modal input:focus,
+.product-modal textarea:focus {
+    border-color: #171d27;
+}
+
+.product-modal textarea {
+    min-height: 80px;
+    resize: vertical;
+}
+
+/* Modal Buttons */
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.modal-actions button {
+    padding: 11px 16px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.cancel-btn {
+    background: #eee;
+    color: #333;
+}
+
+.save-btn {
+    background: #171d27;
+    color: white;
+}
+
+/* Responsive */
+
+@media (max-width: 600px) {
+
+    .manage-products {
+        padding: 0;
+    }
+
+    .products-header {
+        align-items: flex-start;
+    }
+
+    .products-header h1 {
+        font-size: 23px;
+    }
+
+    .create-product-btn {
+        padding: 11px;
+        font-size: 12px;
+    }
+
+    .product-modal {
+        padding: 18px;
+    }
+
+}
