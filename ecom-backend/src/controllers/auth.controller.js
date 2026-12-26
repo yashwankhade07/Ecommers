@@ -12,7 +12,7 @@ const registerUser = asyncHandler(async (req, res) => {
     // create new user
     // send res
 
-    const { username, email, password } = req.body
+    const { username, email, password, role } = req.body
 
     if (!username || !password || !email) {
         throw new ApiError(400, "All feilds required")
@@ -29,7 +29,8 @@ const registerUser = asyncHandler(async (req, res) => {
     const user = await User.create({
         username: username,
         email: email,
-        password: password
+        password: password,
+        role: role || "user"
     })
     res.status(201).json(
         new ApiResponse(201,

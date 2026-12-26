@@ -1,5 +1,6 @@
 import express from "express"
 import { verifyAdmin } from "../middlewares/admin.middleware.js"
+import { upload } from "../middlewares/multer.middleware.js"
 import { 
     createProduct,
     createCategory, 
@@ -13,7 +14,7 @@ import verifyJwt from "../middlewares/auth.middleware.js"
 
 const productRouter = express.Router()
 
-productRouter.post("/create-product",verifyJwt,verifyAdmin,createProduct)
+productRouter.post("/create-product",verifyJwt,verifyAdmin,upload.single("image"),createProduct)
 productRouter.post("/create-category",verifyJwt,verifyAdmin,createCategory)
 productRouter.get("/all-products",verifyJwt,getAllProducts)
 productRouter.get("/:id",verifyJwt,getProductById)

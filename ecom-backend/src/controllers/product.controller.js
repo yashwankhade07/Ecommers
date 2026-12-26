@@ -4,6 +4,7 @@ import ApiError from "../utils/ApiError.js"
 import asyncHandler from "../utils/asyncHandler.js"
 import ApiResponse from "../utils/ApiResponse.js"
 import mongoose from "mongoose"
+import { uploadOnCloudinary } from "../utils/cloudinary.js"
 
 const createProduct = asyncHandler(async (req, res) => {
     // 1.get data
@@ -17,11 +18,11 @@ const createProduct = asyncHandler(async (req, res) => {
         !name ||
         !description ||
         price === undefined ||
-        price === null ||
+        price === undefined ||
         discount === undefined ||
         discount === null ||
         !category ||
-        stock === null
+        stock === undefined
     ) {
         throw new ApiError(400, "All fields are required!");
     }
@@ -32,6 +33,14 @@ const createProduct = asyncHandler(async (req, res) => {
     if (!decodedCategory) {
         throw new ApiError(404, "category does not exist")
     }
+    const imageLocalPath = req.file.path
+    if (!imageLocalPath) {
+        throw new ApiError(400,"product image required!")
+    }
+    const image = await uploadOnCloudinary(imageLocalPath)
+    if (!image) {
+        throw new ApiError(400,"image upload failed!")
+    }
 
     const product = await Product.create(
         {
@@ -40,7 +49,11 @@ const createProduct = asyncHandler(async (req, res) => {
             price: price,
             discount: discount,
             category: decodedCategory._id,
-            stock: stock
+            stock: stock,
+            image: {
+                url: image.url,
+                public_id: image.public_id
+            }
         }
     )
     await product.populate("category", "name")

@@ -19,7 +19,7 @@ const Login = () => {
          const res = await axios.post("http://localhost:3000/api/v1/auth/login",data)
          console.log(res)
          if (res.data.success) {
-             res.data.data.user.role==="user"?navigate("/user"):navigate("/admin")
+             res.data.data.user.role==="user"?navigate("/shop"):navigate("/admin")
          }
        } catch (error) {
         console.log(error);

@@ -11,15 +11,22 @@ const productSchema = new mongoose.Schema(
         description: {
             type: String,
         },
-        images: [
-            {
-                type: String,
-                // required: true
-            }
-        ],
+        image: {
+            type: {
+                url: {
+                    type: String,
+                    required: true
+                },
+                public_id: {
+                    type: String,
+                    required: true
+                }
+            },
+            required: true
+        },
         price: {
             type: Number,
-            min:0,
+            min: 0,
             required: true
         },
         discount: {
