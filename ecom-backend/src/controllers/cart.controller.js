@@ -105,7 +105,25 @@ const removeFromCart = asyncHandler( async (req,res) => {
     
 })
 
+const getCart = asyncHandler( async (req,res) => {
+    const userId = req.user._id
+    let cart;
+    cart = await Cart.findOne({user: userId}).populate("items.product")
+    if (!cart) {
+        return res.status(200).json(
+            new ApiResponse(200, {
+                items: [],
+                totalPrice: 0
+            }, "cart fetched successfully")
+        )
+    }
+    res.status(200).json(
+        new ApiResponse(200,cart,"cart fetched successfully")
+    )
+})
+
 export {
     addToCart,
-    removeFromCart
+    removeFromCart,
+    getCart
 }
