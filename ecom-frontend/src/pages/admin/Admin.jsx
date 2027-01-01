@@ -31,23 +31,23 @@ const Admin = () => {
                 <nav className="admin-nav">
 
                     <NavLink to="/admin" end onClick={() => setMenuOpen(false)}>
-                        📊 Dashboard
+                        <i class="fa-solid fa-house"></i> Dashboard
                     </NavLink>
 
                     <NavLink to="/admin/products" onClick={() => setMenuOpen(false)}>
-                        📦 Products
+                        <i class="fa-solid fa-box-open"></i> Products
                     </NavLink>
 
                     <NavLink to="/admin/orders" onClick={() => setMenuOpen(false)}>
-                        🛒 Orders
+                        <i class="fa-solid fa-cart-shopping"></i> Orders
                     </NavLink>
 
                     <NavLink to="/admin/users" onClick={() => setMenuOpen(false)}>
-                        👥 Users
+                        <i class="fa-solid fa-users"></i> Users
                     </NavLink>
 
                     <NavLink to="/admin/categories" onClick={() => setMenuOpen(false)}>
-                        📁 Categories
+                        <i class="fa-solid fa-folder"></i> Categories
                     </NavLink>
 
                 </nav>
@@ -91,28 +91,23 @@ const Admin = () => {
 
                     </div>
 
-                    <NavLink to="/admin/profile" className="admin-profile">
+                    <NavLink to="/admin/profile" className="admin-profile" style={{ textDecoration: "none", color: "inherit"}}>
 
-                        <span>👤</span>
+                    <i class="fa-solid fa-circle-user" style={{ fontSize: "2vw" }}></i>
 
-                        <div>
-                            <h4>Administrator</h4>
-                            <p>Admin</p>
-                        </div>
+                </NavLink>
 
-                    </NavLink>
-
-                </header>
+            </header>
 
 
-                {/* Child pages render here */}
-                <div className="admin-content">
-                    <Outlet />
-                </div>
+            {/* Child pages render here */}
+            <div className="admin-content">
+                <Outlet />
+            </div>
 
-            </main>
+        </main>
 
-        </div>
+        </div >
     );
 };
 

@@ -32,11 +32,13 @@ const Navbar = () => {
             {/* Actions */}
             <div className="navbar-actions">
                 <Link to="/shop/cart" className="cart-link">
-                    🛒 Cart
+                    {/* 🛒 Cart */}
+                    <i class="fa-solid fa-cart-shopping" style={{fontSize: "2vw"}}></i>
                 </Link>
 
                 <Link to="/shop/profile" className="profile-link">
-                    👤 Profile
+                    {/* 👤 Profile */}
+                    <i class="fa-solid fa-user" style={{fontSize: "2vw"}}></i> 
                 </Link>
             </div>
 

@@ -90,6 +90,11 @@ const orderSchema = new mongoose.Schema(
             type: Number,
             required: true,
             min: 0
+        },
+        orderType: {
+            type: String,
+            enum: ["single","cart"],
+            default: "single"
         }
     },
     {timestamps: true}

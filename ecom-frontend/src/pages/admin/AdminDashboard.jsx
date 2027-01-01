@@ -5,10 +5,10 @@ import "./AdminDashboard.css";
 const AdminDashboard = () => {
 
     const stats = [
-        { title: "Total Products", value: "120", icon: "📦" },
-        { title: "Total Orders", value: "85", icon: "🛒" },
-        { title: "Total Users", value: "250", icon: "👥" },
-        { title: "Total Revenue", value: "₹45,000", icon: "💰" }
+        { title: "Total Products", value: "120", icon: <i class="fa-solid fa-box-open"></i> },
+        { title: "Total Orders", value: "85", icon: <i class="fa-solid fa-cart-shopping"></i> },
+        { title: "Total Users", value: "250", icon: <i class="fa-solid fa-users"></i> },
+        { title: "Total Revenue", value: "₹45,000", icon:<i class="fa-solid fa-dollar-sign"></i> }
     ];
 
     const orders = [
