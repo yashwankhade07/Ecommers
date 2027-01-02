@@ -5,6 +5,7 @@ import ApiResponse from "../utils/ApiResponse.js"
 import asyncHandler from "../utils/asyncHandler.js"
 import mongoose from "mongoose";
 import ApiError from "../utils/ApiError.js"
+import User from "../models/user.model.js";
 const createOrder = asyncHandler(async (req, res) => {
     // WORK ON SHIPPING ADDRESS
     const { orderType } = req.body
@@ -26,7 +27,7 @@ const createOrder = asyncHandler(async (req, res) => {
                 {
                     _id: productId,
                     stock: {
-                        $gte: quantity || 1
+                        $gte: quantity ?? 1
                     },
                     isActive: true
                 },
@@ -36,7 +37,7 @@ const createOrder = asyncHandler(async (req, res) => {
                     }
                 },
                 {
-                    new: true,
+                    returnDocument: 'after',
                     session
                 }
             )
@@ -82,7 +83,7 @@ const createOrder = asyncHandler(async (req, res) => {
             )
 
         } catch (error) {
-
+            console.error("CREATE ORDER ERROR:", error);
             await session.abortTransaction();
 
             if (error instanceof ApiError) {
@@ -137,7 +138,7 @@ const createOrder = asyncHandler(async (req, res) => {
                 },
                 { $inc: { stock: -item.quantity } },
                 {
-                    new: true,
+                    returnDocument: 'after',
                     session
                 }
             )
@@ -150,7 +151,8 @@ const createOrder = asyncHandler(async (req, res) => {
             paymentMethod: paymentMethod,
             paymentStatus: "pending",
             orderStatus: paymentMethod === "COD" ? "confirmed" : "pending",
-            orderType: "cart"
+            orderType: "cart",
+            totalAmount: totalAmount
         })
         await order.save({ session })
         const payment = new Payment(
@@ -169,7 +171,7 @@ const createOrder = asyncHandler(async (req, res) => {
             new ApiResponse(201, order, "order creation successful")
         )
     } catch (error) {
-
+        console.error("CREATE ORDER ERROR:", error);
         await session.abortTransaction();
 
         if (error instanceof ApiError) {
@@ -204,11 +206,21 @@ const getOrderById = asyncHandler(async (req,res) => {
         new ApiResponse(200,order,"order fetched successfully")
     )
 })
+const getMyOrders = asyncHandler(async (req,res) => {
+    const orders = await Order.find({
+        user: req.user._id
+    }).sort({ createdAt: -1 })
+
+    res.status(200).json(
+        new ApiResponse(200,orders,"all orders fetched!")
+    )
+})
 
 export {
     createOrder,
     getAllOrders,
-    getOrderById
+    getOrderById,
+    getMyOrders
 }
 
 // direct order Backend algorithm:

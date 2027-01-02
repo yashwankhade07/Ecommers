@@ -48,7 +48,7 @@ const orderSchema = new mongoose.Schema(
                 type: String,
                 required: true
             },
-            address: {
+            street: {
                 type: String,
                 required: true
             },

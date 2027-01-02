@@ -1,17 +1,47 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import axios from "axios";
 import "./AdminProfile.css";
 
-const AdminProfile = () => {
+const AdminProfile = ({ API_URL }) => {
 
     const [admin, setAdmin] = useState({
-        name: "Administrator",
-        username: "admin",
-        email: "admin@shopmart.com",
-        phone: "9876543210",
-        role: "Super Admin"
+        name: "",
+        username: "",
+        email: "",
+        phone: "",
+        role: ""
     });
 
     const [formData, setFormData] = useState(admin);
+
+    useEffect(() => {
+        const api = axios.create({
+            baseURL: API_URL || import.meta.env.VITE_API_URL || "http://localhost:3000/api/v1",
+            withCredentials: true
+        });
+
+        const fetchProfile = async () => {
+            try {
+                const res = await api.get("/auth/profile");
+                if (res.data?.success && res.data.data) {
+                    const data = res.data.data;
+                    const mappedAdmin = {
+                        name: data.fullName || data.name || data.username || "Administrator",
+                        username: data.username || "",
+                        email: data.email || "",
+                        phone: data.phone || "",
+                        role: data.role || "admin"
+                    };
+                    setAdmin(mappedAdmin);
+                    setFormData(mappedAdmin);
+                }
+            } catch (error) {
+                console.error("Failed to fetch admin profile:", error);
+            }
+        };
+
+        fetchProfile();
+    }, [API_URL]);
     const [isEditing, setIsEditing] = useState(false);
     const [showPasswordForm, setShowPasswordForm] = useState(false);
 
@@ -107,10 +137,10 @@ const AdminProfile = () => {
                 <div className="admin-profile-card">
 
                     <div className="admin-profile-avatar">
-                        {admin.name.charAt(0).toUpperCase()}
+                        {(admin.name || admin.username || "A").charAt(0).toUpperCase()}
                     </div>
 
-                    <h2>{admin.name}</h2>
+                    <h2>{admin.name || admin.username || "Administrator"}</h2>
 
                     <p>{admin.email}</p>
 

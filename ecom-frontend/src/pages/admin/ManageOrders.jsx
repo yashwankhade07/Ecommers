@@ -1,54 +1,73 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import axios from "axios";
 import "./ManageOrders.css";
 
-const ManageOrders = () => {
+const ManageOrders = ({ API_URL }) => {
 
-    const [orders, setOrders] = useState([
-        {
-            _id: "ORD001",
-            customer: "Rahul Sharma",
-            email: "rahul@gmail.com",
-            products: "Wireless Headphones",
-            amount: 1999,
-            paymentMethod: "Online",
-            paymentStatus: "Paid",
-            status: "Delivered",
-            date: "24 Dec 2026"
-        },
-        {
-            _id: "ORD002",
-            customer: "Amit Patil",
-            email: "amit@gmail.com",
-            products: "Smart Watch",
-            amount: 2499,
-            paymentMethod: "COD",
-            paymentStatus: "Pending",
-            status: "Processing",
-            date: "24 Dec 2026"
-        },
-        {
-            _id: "ORD003",
-            customer: "Priya Singh",
-            email: "priya@gmail.com",
-            products: "Running Shoes",
-            amount: 1599,
-            paymentMethod: "Online",
-            paymentStatus: "Paid",
-            status: "Shipped",
-            date: "23 Dec 2026"
-        },
-        {
-            _id: "ORD004",
-            customer: "Rohit Kumar",
-            email: "rohit@gmail.com",
-            products: "Backpack",
-            amount: 999,
-            paymentMethod: "COD",
-            paymentStatus: "Pending",
-            status: "Cancelled",
-            date: "22 Dec 2026"
-        }
-    ]);
+    const api = axios.create({
+        baseURL: API_URL || import.meta.env.VITE_API_URL || "http://localhost:3000/api/v1",
+        withCredentials: true
+    });
+
+    const [orders, setOrders] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
+
+    const formatOrder = (order) => {
+        const items = Array.isArray(order.items) ? order.items : [];
+        const total = items.reduce(
+            (sum, item) => sum + (item.subTotal ?? item.price * item.quantity),
+            0
+        );
+        const userObj = typeof order.user === "object" && order.user !== null ? order.user : null;
+
+        return {
+            _id: order._id || "",
+            customer: userObj?.username || userObj?.fullName || (typeof order.user === "string" ? order.user : "Customer"),
+            email: userObj?.email || "",
+            products: items.map((i) => `${i.name} (x${i.quantity})`).join(", ") || "—",
+            amount: total,
+            paymentMethod: order.paymentMethod || "—",
+            paymentStatus: order.paymentStatus || "pending",
+            status: order.orderStatus || order.status || "pending",
+            date: order.createdAt
+                ? new Date(order.createdAt).toLocaleDateString("en-IN", {
+                      day: "2-digit",
+                      month: "short",
+                      year: "numeric"
+                  })
+                : "—"
+        };
+    };
+
+    useEffect(() => {
+        const fetchOrders = async () => {
+            try {
+                setLoading(true);
+                setError("");
+                const res = await api.get("/order/all-orders");
+                console.log("All orders response:", res);
+                if (res.data?.success && Array.isArray(res.data.data)) {
+                    console.log("All orders:", res.data.data);
+                    setOrders(res.data.data.map(formatOrder));
+                } else {
+                    setOrders([]);
+                    setError(
+                        "Orders response did not include an orders array. Check getAllOrders controller on backend."
+                    );
+                }
+            } catch (err) {
+                console.error("Failed to fetch orders:", err);
+                setError(
+                    err.response?.data?.message || "Failed to load orders."
+                );
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchOrders();
+    }, []);
 
     const [search, setSearch] = useState("");
     const [filterStatus, setFilterStatus] = useState("All");
@@ -184,7 +203,19 @@ const ManageOrders = () => {
 
                     <tbody>
 
-                        {filteredOrders.map((order) => (
+                        {loading ? (
+                            <tr>
+                                <td colSpan="8" className="no-orders">
+                                    Loading orders...
+                                </td>
+                            </tr>
+                        ) : error ? (
+                            <tr>
+                                <td colSpan="8" className="no-orders" style={{ color: "#dc2626" }}>
+                                    {error}
+                                </td>
+                            </tr>
+                        ) : filteredOrders.map((order) => (
 
                             <tr key={order._id}>
 
@@ -228,7 +259,7 @@ const ManageOrders = () => {
 
                         ))}
 
-                        {filteredOrders.length === 0 && (
+                        {!loading && !error && filteredOrders.length === 0 && (
                             <tr>
                                 <td colSpan="8" className="no-orders">
                                     No orders found.

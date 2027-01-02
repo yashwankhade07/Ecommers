@@ -1,37 +1,19 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import axios from "axios";
 import "./ManageProducts.css";
 
-const ManageProducts = () => {
+const ManageProducts = ({ API_URL }) => {
 
-    const [products, setProducts] = useState([
-        {
-            _id: "1",
-            name: "Wireless Headphones",
-            price: 1999,
-            discount: 10,
-            stock: 25,
-            category: "Electronics",
-            isActive: true
-        },
-        {
-            _id: "2",
-            name: "Smart Watch",
-            price: 2499,
-            discount: 15,
-            stock: 12,
-            category: "Accessories",
-            isActive: true
-        },
-        {
-            _id: "3",
-            name: "Running Shoes",
-            price: 1599,
-            discount: 5,
-            stock: 0,
-            category: "Fashion",
-            isActive: false
-        }
-    ]);
+    const api = axios.create({
+        baseURL: API_URL || import.meta.env.VITE_API_URL || "http://localhost:3000/api/v1",
+        withCredentials: true
+    });
+
+    const [products, setProducts] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
+    const [imageFile, setImageFile] = useState(null);
+    const [submitting, setSubmitting] = useState(false);
 
     const [showForm, setShowForm] = useState(false);
     const [editId, setEditId] = useState(null);
@@ -44,6 +26,31 @@ const ManageProducts = () => {
         stock: "",
         category: ""
     });
+
+    const getCategoryName = (category) =>
+        typeof category === "object" ? category?.name || "" : category || "";
+
+    const fetchProducts = async () => {
+        try {
+            setLoading(true);
+            setError("");
+            const res = await api.get("/product/all-products");
+            if (res.data?.success && Array.isArray(res.data.data)) {
+                setProducts(res.data.data);
+            }
+        } catch (err) {
+            console.error("Failed to fetch products:", err);
+            setError(
+                err.response?.data?.message || "Failed to load products."
+            );
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        fetchProducts();
+    }, []);
 
     // Handle Input Changes
     const handleChange = (e) => {
@@ -58,6 +65,7 @@ const ManageProducts = () => {
     // Open Create Form
     const handleCreate = () => {
         setEditId(null);
+        setImageFile(null);
 
         setFormData({
             name: "",
@@ -74,6 +82,7 @@ const ManageProducts = () => {
     // Open Update Form
     const handleEdit = (product) => {
         setEditId(product._id);
+        setImageFile(null);
 
         setFormData({
             name: product.name,
@@ -81,40 +90,80 @@ const ManageProducts = () => {
             price: product.price,
             discount: product.discount,
             stock: product.stock,
-            category: product.category
+            category: getCategoryName(product.category)
         });
 
         setShowForm(true);
     };
 
     // Create / Update Product
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
 
-        if (editId) {
+        try {
+            setSubmitting(true);
+            setError("");
 
-            setProducts(products.map((product) =>
-                product._id === editId
-                    ? { ...product, ...formData }
-                    : product
-            ));
+            if (editId) {
+                const payload = {
+                    name: formData.name,
+                    description: formData.description,
+                    price: Number(formData.price),
+                    discount: formData.discount === "" ? 0 : Number(formData.discount),
+                    stock: Number(formData.stock)
+                };
 
-        } else {
+                const res = await api.patch(`/product/update/${editId}`, payload);
+                if (res.data?.success && res.data.data) {
+                    const updated = res.data.data;
+                    setProducts((prev) =>
+                        prev.map((product) =>
+                            product._id === editId
+                                ? {
+                                      ...product,
+                                      ...updated,
+                                      category: product.category
+                                  }
+                                : product
+                        )
+                    );
+                }
+            } else {
+                if (!imageFile) {
+                    alert("Please select a product image.");
+                    return;
+                }
 
-            const newProduct = {
-                _id: Date.now().toString(),
-                ...formData,
-                isActive: true
-            };
+                const payload = new FormData();
+                payload.append("name", formData.name);
+                payload.append("description", formData.description);
+                payload.append("price", Number(formData.price));
+                payload.append(
+                    "discount",
+                    formData.discount === "" ? 0 : Number(formData.discount)
+                );
+                payload.append("stock", Number(formData.stock));
+                payload.append("category", formData.category);
+                payload.append("image", imageFile);
 
-            setProducts([...products, newProduct]);
+                const res = await api.post("/product/create-product", payload);
+                if (res.data?.success && res.data.data) {
+                    setProducts((prev) => [...prev, res.data.data]);
+                }
+            }
+
+            setShowForm(false);
+            setImageFile(null);
+        } catch (err) {
+            console.error("Failed to save product:", err);
+            alert(err.response?.data?.message || "Failed to save product.");
+        } finally {
+            setSubmitting(false);
         }
-
-        setShowForm(false);
     };
 
-    // Delete Product (Soft Delete Simulation)
-    const handleDelete = (id) => {
+    // Hard Delete Product
+    const handleDelete = async (id) => {
 
         const confirmDelete = window.confirm(
             "Are you sure you want to delete this product?"
@@ -122,21 +171,39 @@ const ManageProducts = () => {
 
         if (!confirmDelete) return;
 
-        setProducts(products.map((product) =>
-            product._id === id
-                ? { ...product, isActive: false }
-                : product
-        ));
+        try {
+            const res = await api.delete(`/product/${id}`);
+            if (res.data?.success) {
+                setProducts((prev) =>
+                    prev.filter((product) => product._id !== id)
+                );
+            }
+        } catch (err) {
+            console.error("Failed to delete product:", err);
+            alert(err.response?.data?.message || "Failed to delete product.");
+        }
     };
 
-    // Toggle Product Status
-    const handleToggleStatus = (id) => {
-
-        setProducts(products.map((product) =>
-            product._id === id
-                ? { ...product, isActive: !product.isActive }
-                : product
-        ));
+    // Soft Delete Product (sets isActive: false)
+    const handleToggleStatus = async (id) => {
+        try {
+            const res = await api.patch(`/product/${id}`);
+            if (res.data?.success && res.data.data) {
+                setProducts((prev) =>
+                    prev.map((product) =>
+                        product._id === id
+                            ? {
+                                  ...product,
+                                  isActive: res.data.data.isActive
+                              }
+                            : product
+                    )
+                );
+            }
+        } catch (err) {
+            console.error("Failed to deactivate product:", err);
+            alert(err.response?.data?.message || "Failed to update product status.");
+        }
     };
 
     return (
@@ -179,7 +246,25 @@ const ManageProducts = () => {
 
                     <tbody>
 
-                        {products.map((product) => (
+                        {loading ? (
+                            <tr>
+                                <td colSpan="7" style={{ textAlign: "center" }}>
+                                    Loading products...
+                                </td>
+                            </tr>
+                        ) : error ? (
+                            <tr>
+                                <td colSpan="7" style={{ textAlign: "center", color: "#dc2626" }}>
+                                    {error}
+                                </td>
+                            </tr>
+                        ) : products.length === 0 ? (
+                            <tr>
+                                <td colSpan="7" style={{ textAlign: "center" }}>
+                                    No products found.
+                                </td>
+                            </tr>
+                        ) : products.map((product) => (
 
                             <tr key={product._id}>
 
@@ -191,7 +276,7 @@ const ManageProducts = () => {
 
                                 <td>{product.stock}</td>
 
-                                <td>{product.category}</td>
+                                <td>{getCategoryName(product.category)}</td>
 
                                 <td>
                                     <span className={
@@ -215,8 +300,9 @@ const ManageProducts = () => {
                                     <button
                                         className="status-btn"
                                         onClick={() => handleToggleStatus(product._id)}
+                                        disabled={!product.isActive}
                                     >
-                                        {product.isActive ? "Deactivate" : "Activate"}
+                                        {product.isActive ? "Deactivate" : "Inactive"}
                                     </button>
 
                                     <button
@@ -274,6 +360,7 @@ const ManageProducts = () => {
                                 name="description"
                                 value={formData.description}
                                 onChange={handleChange}
+                                required
                             />
 
                             <label>Price</label>
@@ -294,6 +381,7 @@ const ManageProducts = () => {
                                 onChange={handleChange}
                                 min="0"
                                 max="100"
+                                required
                             />
 
                             <label>Stock</label>
@@ -306,14 +394,29 @@ const ManageProducts = () => {
                                 required
                             />
 
-                            <label>Category</label>
-                            <input
-                                type="text"
-                                name="category"
-                                value={formData.category}
-                                onChange={handleChange}
-                                required
-                            />
+                            {!editId && (
+                                <>
+                                    <label>Category</label>
+                                    <input
+                                        type="text"
+                                        name="category"
+                                        value={formData.category}
+                                        onChange={handleChange}
+                                        required
+                                    />
+
+                                    <label>Product Image</label>
+                                    <input
+                                        type="file"
+                                        name="image"
+                                        accept="image/*"
+                                        onChange={(e) =>
+                                            setImageFile(e.target.files?.[0] || null)
+                                        }
+                                        required
+                                    />
+                                </>
+                            )}
 
                             <div className="modal-actions">
 
@@ -325,8 +428,16 @@ const ManageProducts = () => {
                                     Cancel
                                 </button>
 
-                                <button type="submit" className="save-btn">
-                                    {editId ? "Update Product" : "Create Product"}
+                                <button
+                                    type="submit"
+                                    className="save-btn"
+                                    disabled={submitting}
+                                >
+                                    {submitting
+                                        ? "Saving..."
+                                        : editId
+                                            ? "Update Product"
+                                            : "Create Product"}
                                 </button>
 
                             </div>

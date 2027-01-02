@@ -1,17 +1,59 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import axios from "axios";
 import "./Profile.css";
 
-const Profile = () => {
+const Profile = ({ API_URL }) => {
+    const navigate = useNavigate();
+
+    const api = axios.create({
+        baseURL: API_URL || import.meta.env.VITE_API_URL || "http://localhost:3000/api/v1",
+        withCredentials: true
+    });
+
+    const handleLogout = async () => {
+        try {
+            await api.post("/auth/logout");
+        } catch (error) {
+            console.error("Logout failed:", error);
+        } finally {
+            navigate("/login");
+        }
+    };
 
     const [user, setUser] = useState({
-        username: "yash123",
-        fullName: "Yash Wankhade",
-        email: "yash@example.com",
-        phone: "9876543210",
-        address: "Amravati, Maharashtra, India"
+        username: "",
+        fullName: "",
+        email: "",
+        phone: "",
+        address: ""
     });
 
     const [formData, setFormData] = useState(user);
+
+    useEffect(() => {
+        const fetchProfile = async () => {
+            try {
+                const res = await api.get("/auth/profile");
+                if (res.data?.success && res.data.data) {
+                    const data = res.data.data;
+                    const mappedUser = {
+                        username: data.username || "",
+                        fullName: data.fullName || data.username || "",
+                        email: data.email || "",
+                        phone: data.phone || "",
+                        address: data.address || ""
+                    };
+                    setUser(mappedUser);
+                    setFormData(mappedUser);
+                }
+            } catch (error) {
+                console.error("Failed to fetch profile:", error);
+            }
+        };
+
+        fetchProfile();
+    }, []);
 
     const [isEditing, setIsEditing] = useState(false);
     const [showPasswordForm, setShowPasswordForm] = useState(false);
@@ -108,16 +150,24 @@ const Profile = () => {
                 <div className="profile-sidebar">
 
                     <div className="profile-avatar">
-                        {user.fullName.charAt(0).toUpperCase()}
+                        {(user.fullName || user.username || "U").charAt(0).toUpperCase()}
                     </div>
 
-                    <h2>{user.fullName}</h2>
+                    <h2>{user.fullName || user.username || "User"}</h2>
 
                     <p>{user.email}</p>
 
                     <div className="profile-account-label">
                         CUSTOMER ACCOUNT
                     </div>
+
+                    <button
+                        type="button"
+                        className="logout-profile-btn"
+                        onClick={handleLogout}
+                    >
+                        Logout
+                    </button>
 
                 </div>
 

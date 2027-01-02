@@ -119,8 +119,46 @@ const logoutUser = asyncHandler(async (req, res) => {
         .clearCookie("refreshToken", options)
         .json(new ApiResponse(200, {}, "User Logged Out"))
 })
+const getCurrentUser = asyncHandler(async (req,res) => {
+    const user = await User.findById(req.user._id).select("-password -hashedRefreshToken")
+    if (!user) {
+        throw new ApiError(404,"user not find!")
+    }
+    res.status(200).json(
+        new ApiResponse(200,user,"user successfully fetched!")
+    )
+})
+const addUserAddress = asyncHandler(async (req,res) => {
+    const { fullName, phone, street, city, state, country, pincode } = req.body
+    if (!fullName || !phone || !street || !city || !state || !country || !pincode) {
+        throw new ApiError(400, "All fields are required!")
+   }
+    const user = await User.findById(req.user._id)
+
+    user.addresses.push({
+        fullName,
+        phone,
+        street,
+        city,
+        state,
+        country,
+        pincode
+    })
+    await user.save()
+    res.status(201).json(
+        new ApiResponse(201,{
+        address: user.addresses[user.addresses.length - 1]
+            },
+        "address created successfully"
+        )
+    )
+
+
+})
 export {
     registerUser,
     loginUser,
     logoutUser,
+    getCurrentUser,
+    addUserAddress
 }

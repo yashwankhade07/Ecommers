@@ -3,20 +3,20 @@ import { Outlet } from "react-router-dom";
 import Navbar from "../../components/Navbar";
 import "./User.css";
 
-const User = () => {
+const User = ({API_URL}) => {
     return (
         <div className="customer-page">
 
-            <Navbar />
+            <Navbar API_URL={API_URL}/>
 
             <main>
                 <Outlet />
             </main>
 
             <footer className="customer-footer">
-                <h3>ShopMart</h3>
+                <h3>ShopSphere</h3>
                 <p>Quality products. Better prices.</p>
-                <p>© 2026 ShopMart. All rights reserved.</p>
+                <p>© 2026 ShopSphere. All rights reserved.</p>
             </footer>
 
         </div>

@@ -1,84 +1,90 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import axios from "axios";
 import "./MyOrders.css";
 
-const MyOrders = () => {
+const MyOrders = ({ API_URL }) => {
 
-    const [orders, setOrders] = useState([
-        {
-            _id: "ORD1001",
-            date: "2026-12-20",
-            products: [
-                {
-                    name: "Wireless Headphones",
-                    image: "https://placehold.co/100x100",
-                    quantity: 1,
-                    price: 1699
-                },
-                {
-                    name: "Smart Watch",
-                    image: "https://placehold.co/100x100",
-                    quantity: 1,
-                    price: 2249
-                }
-            ],
-            totalAmount: 3948,
-            paymentMethod: "Online",
-            paymentStatus: "Paid",
-            status: "Delivered"
-        },
-        {
-            _id: "ORD1002",
-            date: "2026-12-22",
-            products: [
-                {
-                    name: "Running Shoes",
-                    image: "https://placehold.co/100x100",
-                    quantity: 1,
-                    price: 1279
-                }
-            ],
-            totalAmount: 1279,
-            paymentMethod: "COD",
-            paymentStatus: "Pending",
-            status: "Processing"
-        },
-        {
-            _id: "ORD1003",
-            date: "2026-12-23",
-            products: [
-                {
-                    name: "Travel Backpack",
-                    image: "https://placehold.co/100x100",
-                    quantity: 2,
-                    price: 949
-                }
-            ],
-            totalAmount: 1898,
-            paymentMethod: "Online",
-            paymentStatus: "Paid",
-            status: "Shipped"
-        },
-        {
-            _id: "ORD1004",
-            date: "2026-12-24",
-            products: [
-                {
-                    name: "Bluetooth Speaker",
-                    image: "https://placehold.co/100x100",
-                    quantity: 1,
-                    price: 1349
-                }
-            ],
-            totalAmount: 1349,
-            paymentMethod: "COD",
-            paymentStatus: "Pending",
-            status: "Cancelled"
-        }
-    ]);
+    const api = axios.create({
+        baseURL: API_URL || import.meta.env.VITE_API_URL || "http://localhost:3000/api/v1",
+        withCredentials: true
+    });
+
+    const [orders, setOrders] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
 
     const [search, setSearch] = useState("");
     const [filterStatus, setFilterStatus] = useState("All");
     const [selectedOrder, setSelectedOrder] = useState(null);
+
+    const formatBackendOrder = (order) => {
+        const items = Array.isArray(order.items) ? order.items : [];
+        const products = items.map((item) => ({
+            name: item.name,
+            image:
+                typeof item.productImage === "object"
+                    ? item.productImage?.url
+                    : item.productImage || "https://placehold.co/100x100",
+            quantity: item.quantity,
+            price: item.price
+        }));
+        const totalAmount = items.reduce(
+            (sum, item) => sum + (item.subTotal ?? item.price * item.quantity),
+            0
+        );
+
+        return {
+            _id: order._id,
+            date: order.createdAt
+                ? new Date(order.createdAt).toISOString().split("T")[0]
+                : "—",
+            products,
+            totalAmount,
+            paymentMethod: order.paymentMethod || "—",
+            paymentStatus: order.paymentStatus || "pending",
+            status: order.orderStatus || order.status || "pending"
+        };
+    };
+
+    useEffect(() => {
+        const fetchUserOrders = async () => {
+            try {
+                setLoading(true);
+                setError("");
+                const res = await api.get("/order/user-orders");
+                console.log("User orders response:", res);
+                if (res.data?.success && Array.isArray(res.data.data)) {
+                    console.log("User orders:", res.data.data);
+                    setOrders(res.data.data.map(formatBackendOrder));
+                } else {
+                    setOrders([]);
+                }
+            } catch (err) {
+                console.error("Failed to fetch user orders:", err);
+                setError(
+                    err.response?.data?.message || "Failed to load your orders."
+                );
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchUserOrders();
+    }, []);
+
+    const handleViewOrder = async (order) => {
+        setSelectedOrder(order);
+        if (!/^[a-f\d]{24}$/i.test(order._id)) return;
+
+        try {
+            const res = await api.get(`/order/${order._id}`);
+            if (res.data?.success && res.data.data) {
+                setSelectedOrder(formatBackendOrder(res.data.data));
+            }
+        } catch (error) {
+            console.error("Failed to fetch order details:", error);
+        }
+    };
 
     // Cancel order
     const cancelOrder = (orderId) => {
@@ -115,7 +121,7 @@ const MyOrders = () => {
 
         const matchesStatus =
             filterStatus === "All" ||
-            order.status === filterStatus;
+            order.status.toLowerCase() === filterStatus.toLowerCase();
 
         return matchesSearch && matchesStatus;
     });
@@ -156,6 +162,8 @@ const MyOrders = () => {
                     onChange={(e) => setFilterStatus(e.target.value)}
                 >
                     <option value="All">All Orders</option>
+                    <option value="pending">Pending</option>
+                    <option value="confirmed">Confirmed</option>
                     <option value="Processing">Processing</option>
                     <option value="Shipped">Shipped</option>
                     <option value="Delivered">Delivered</option>
@@ -168,7 +176,19 @@ const MyOrders = () => {
             {/* Orders List */}
             <div className="orders-list">
 
-                {filteredOrders.length > 0 ? (
+                {loading ? (
+
+                    <div className="no-orders">
+                        <h2>Loading orders...</h2>
+                    </div>
+
+                ) : error ? (
+
+                    <div className="no-orders">
+                        <h2>{error}</h2>
+                    </div>
+
+                ) : filteredOrders.length > 0 ? (
 
                     filteredOrders.map((order) => (
 
@@ -207,7 +227,7 @@ const MyOrders = () => {
                                     <div className="order-product" key={index}>
 
                                         <img
-                                            src={product.image}
+                                            src={product.productImage}
                                             alt={product.name}
                                         />
 
@@ -254,7 +274,7 @@ const MyOrders = () => {
 
                                     <button
                                         className="view-order-btn"
-                                        onClick={() => setSelectedOrder(order)}
+                                        onClick={() => handleViewOrder(order)}
                                     >
                                         View Details
                                     </button>

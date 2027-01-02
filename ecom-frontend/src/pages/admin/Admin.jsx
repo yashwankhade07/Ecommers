@@ -1,11 +1,29 @@
 import React, { useState } from "react";
-import { NavLink, Outlet, useLocation } from "react-router-dom";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import axios from "axios";
 import "./Admin.css";
 
-const Admin = () => {
+const Admin = ({ API_URL }) => {
 
     const [menuOpen, setMenuOpen] = useState(false);
     const location = useLocation();
+    const navigate = useNavigate();
+
+    const api = axios.create({
+        baseURL: API_URL || import.meta.env.VITE_API_URL || "http://localhost:3000/api/v1",
+        withCredentials: true
+    });
+
+    const handleLogout = async () => {
+        try {
+            await api.post("/auth/logout");
+        } catch (error) {
+            console.error("Logout failed:", error);
+        } finally {
+            setMenuOpen(false);
+            navigate("/login");
+        }
+    };
 
     const pageTitles = {
         "/admin": "Dashboard",
@@ -24,36 +42,36 @@ const Admin = () => {
             {/* Sidebar */}
             <aside className={`admin-sidebar ${menuOpen ? "show-sidebar" : ""}`}>
 
-                <h2 className="admin-logo">ShopMart</h2>
+                <h2 className="admin-logo">ShopSphere</h2>
 
                 <p className="sidebar-heading">MAIN MENU</p>
 
                 <nav className="admin-nav">
 
                     <NavLink to="/admin" end onClick={() => setMenuOpen(false)}>
-                        <i class="fa-solid fa-house"></i> Dashboard
+                        <i className="fa-solid fa-house"></i> Dashboard
                     </NavLink>
 
                     <NavLink to="/admin/products" onClick={() => setMenuOpen(false)}>
-                        <i class="fa-solid fa-box-open"></i> Products
+                        <i className="fa-solid fa-box-open"></i> Products
                     </NavLink>
 
                     <NavLink to="/admin/orders" onClick={() => setMenuOpen(false)}>
-                        <i class="fa-solid fa-cart-shopping"></i> Orders
+                        <i className="fa-solid fa-cart-shopping"></i> Orders
                     </NavLink>
 
                     <NavLink to="/admin/users" onClick={() => setMenuOpen(false)}>
-                        <i class="fa-solid fa-users"></i> Users
+                        <i className="fa-solid fa-users"></i> Users
                     </NavLink>
 
                     <NavLink to="/admin/categories" onClick={() => setMenuOpen(false)}>
-                        <i class="fa-solid fa-folder"></i> Categories
+                        <i className="fa-solid fa-folder"></i> Categories
                     </NavLink>
 
                 </nav>
 
                 <div className="sidebar-bottom">
-                    <button onClick={() => setMenuOpen(false)}>
+                    <button onClick={handleLogout}>
                         Logout
                     </button>
                 </div>
@@ -93,7 +111,7 @@ const Admin = () => {
 
                     <NavLink to="/admin/profile" className="admin-profile" style={{ textDecoration: "none", color: "inherit"}}>
 
-                    <i class="fa-solid fa-circle-user" style={{ fontSize: "2vw" }}></i>
+                    <i className="fa-solid fa-circle-user" style={{ fontSize: "2vw" }}></i>
 
                 </NavLink>
 

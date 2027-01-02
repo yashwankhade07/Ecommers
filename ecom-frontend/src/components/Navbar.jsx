@@ -1,15 +1,31 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import "./Navbar.css";
+import axios from "axios";
 
-const Navbar = () => {
+const Navbar = ({ API_URL }) => {
+    const api = axios.create({
+        baseURL: "http://localhost:3000/api/v1",
+        withCredentials: true
+    });
+    const getUser = async () => {
+        const user = await api.get(`/auth/profile`)
+        console.log(user);
+        if (user.data.data.role !== "user") {
+            console.error("Unathorized")
+            return 
+        }
+        
+        
+
+    }
     return (
         <nav className="navbar">
 
             {/* Logo */}
             <div className="navbar-logo">
                 <Link to="/shop">
-                    ShopMart
+                    ShopSphere
                 </Link>
             </div>
 
@@ -33,12 +49,12 @@ const Navbar = () => {
             <div className="navbar-actions">
                 <Link to="/shop/cart" className="cart-link">
                     {/* 🛒 Cart */}
-                    <i class="fa-solid fa-cart-shopping" style={{fontSize: "2vw"}}></i>
+                    <i className="fa-solid fa-cart-shopping" style={{ fontSize: "2vw" }}></i>
                 </Link>
 
-                <Link to="/shop/profile" className="profile-link">
+                <Link to="/shop/profile" className="profile-link" onClick={getUser}>
                     {/* 👤 Profile */}
-                    <i class="fa-solid fa-user" style={{fontSize: "2vw"}}></i> 
+                    <i className="fa-solid fa-user" style={{ fontSize: "2vw" }}></i>
                 </Link>
             </div>
 

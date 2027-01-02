@@ -1,7 +1,13 @@
 import React, { useState } from "react";
+import axios from "axios";
 import "./ManageCategories.css";
 
-const ManageCategories = () => {
+const ManageCategories = ({ API_URL }) => {
+
+    const api = axios.create({
+        baseURL: API_URL || import.meta.env.VITE_API_URL || "http://localhost:3000/api/v1",
+        withCredentials: true
+    });
 
     const [categories, setCategories] = useState([
         {
@@ -76,7 +82,7 @@ const ManageCategories = () => {
     };
 
     // Create / Update Category
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
 
         e.preventDefault();
 
@@ -88,18 +94,31 @@ const ManageCategories = () => {
                     : category
             ));
 
+            setShowForm(false);
         } else {
+            try {
+                const res = await api.post("/product/create-category", {
+                    name: formData.name
+                });
 
-            const newCategory = {
-                _id: Date.now().toString(),
-                ...formData,
-                isActive: true
-            };
-
-            setCategories([...categories, newCategory]);
+                if (res.data?.success && res.data.data) {
+                    const created = res.data.data;
+                    const newCategory = {
+                        _id: created._id,
+                        name: created.name,
+                        description: formData.description || "",
+                        isActive: created.isActive ?? true
+                    };
+                    setCategories((prev) => [...prev, newCategory]);
+                    setShowForm(false);
+                }
+            } catch (error) {
+                console.error("Failed to create category:", error);
+                alert(
+                    error.response?.data?.message || "Failed to create category."
+                );
+            }
         }
-
-        setShowForm(false);
     };
 
     // Toggle Category Status
@@ -312,10 +331,9 @@ const ManageCategories = () => {
 
                             <textarea
                                 name="description"
-                                placeholder="Enter category description"
+                                placeholder="Enter category description (optional)"
                                 value={formData.description}
                                 onChange={handleChange}
-                                required
                             />
 
                             <div className="category-modal-actions">

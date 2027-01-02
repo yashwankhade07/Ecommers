@@ -6,6 +6,7 @@
     border-radius: 9px;
     overflow: hidden;
     transition: 0.2s ease;
+    cursor: pointer;
 }
 
 .product-card:hover {
@@ -78,6 +79,10 @@
 
 .add-cart-btn:hover {
     background: #303b4b;
+}
+
+.add-cart-btn.added {
+    background: #15803d;
 }
 
 /* Responsive */

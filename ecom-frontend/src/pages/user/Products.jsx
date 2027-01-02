@@ -1,80 +1,56 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import axios from "axios";
 import ProductCard from "../../components/ProductCard";
 import "./Products.css";
 
-const Products = () => {
+const Products = ({ API_URL }) => {
 
-    // Temporary product data
-    const products = [
-        {
-            _id: 1,
-            name: "Wireless Headphones",
-            price: 1999,
-            discount: 15,
-            image: "https://placehold.co/300x250",
-            category: "Electronics"
-        },
-        {
-            _id: 2,
-            name: "Smart Watch",
-            price: 2499,
-            discount: 10,
-            image: "https://placehold.co/300x250",
-            category: "Accessories"
-        },
-        {
-            _id: 3,
-            name: "Running Shoes",
-            price: 1599,
-            discount: 20,
-            image: "https://placehold.co/300x250",
-            category: "Fashion"
-        },
-        {
-            _id: 4,
-            name: "Travel Backpack",
-            price: 999,
-            discount: 5,
-            image: "https://placehold.co/300x250",
-            category: "Lifestyle"
-        },
-        {
-            _id: 5,
-            name: "Bluetooth Speaker",
-            price: 1499,
-            discount: 10,
-            image: "https://placehold.co/300x250",
-            category: "Electronics"
-        },
-        {
-            _id: 6,
-            name: "Casual T-Shirt",
-            price: 799,
-            discount: 5,
-            image: "https://placehold.co/300x250",
-            category: "Fashion"
-        },
-        {
-            _id: 7,
-            name: "Leather Wallet",
-            price: 599,
-            discount: 10,
-            image: "https://placehold.co/300x250",
-            category: "Accessories"
-        },
-        {
-            _id: 8,
-            name: "Laptop Bag",
-            price: 1299,
-            discount: 15,
-            image: "https://placehold.co/300x250",
-            category: "Lifestyle"
-        }
-    ];
+    const api = axios.create({
+        baseURL: API_URL || import.meta.env.VITE_API_URL || "http://localhost:3000/api/v1",
+        withCredentials: true
+    });
+
+    const [products, setProducts] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
 
     const [search, setSearch] = useState("");
     const [category, setCategory] = useState("All");
     const [sort, setSort] = useState("default");
+
+    useEffect(() => {
+        const fetchProducts = async () => {
+            try {
+                setLoading(true);
+                setError("");
+                const res = await api.get("/product/all-products");
+                if (res.data?.success && Array.isArray(res.data.data)) {
+                    const activeProducts = res.data.data.filter(
+                        (p) => p.isActive !== false
+                    );
+                    setProducts(activeProducts);
+                }
+            } catch (err) {
+                console.error("Failed to fetch products:", err);
+                setError(
+                    err.response?.data?.message || "Failed to load products."
+                );
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchProducts();
+    }, []);
+
+    const getCategoryName = (product) =>
+        typeof product.category === "object"
+            ? product.category?.name || ""
+            : product.category || "";
+
+    const categoryOptions = Array.from(
+        new Set(products.map(getCategoryName).filter(Boolean))
+    );
 
     // Filter products
     let filteredProducts = products.filter((product) => {
@@ -84,7 +60,7 @@ const Products = () => {
             .includes(search.toLowerCase());
 
         const matchesCategory =
-            category === "All" || product.category === category;
+            category === "All" || getCategoryName(product) === category;
 
         return matchesSearch && matchesCategory;
     });
@@ -131,10 +107,11 @@ const Products = () => {
                         onChange={(e) => setCategory(e.target.value)}
                     >
                         <option value="All">All Categories</option>
-                        <option value="Electronics">Electronics</option>
-                        <option value="Fashion">Fashion</option>
-                        <option value="Accessories">Accessories</option>
-                        <option value="Lifestyle">Lifestyle</option>
+                        {categoryOptions.map((cat) => (
+                            <option key={cat} value={cat}>
+                                {cat}
+                            </option>
+                        ))}
                     </select>
 
                     <select
@@ -154,12 +131,25 @@ const Products = () => {
             {/* Product Grid */}
             <div className="products-grid">
 
-                {filteredProducts.length > 0 ? (
+                {loading ? (
+
+                    <div className="no-products">
+                        <h3>Loading products...</h3>
+                    </div>
+
+                ) : error ? (
+
+                    <div className="no-products">
+                        <h3>{error}</h3>
+                    </div>
+
+                ) : filteredProducts.length > 0 ? (
 
                     filteredProducts.map((product) => (
                         <ProductCard
                             key={product._id}
                             product={product}
+                            API_URL={API_URL}
                         />
                     ))
 

@@ -192,6 +192,171 @@
     background: #334155;
 }
 
+/* Delivery Address Section */
+
+.cart-address-section {
+    margin: 14px 0 18px;
+    padding: 12px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 7px;
+}
+
+.cart-address-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #172033;
+}
+
+.set-address-btn {
+    padding: 6px 12px;
+    background: #172033;
+    color: #ffffff;
+    border: none;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.set-address-btn:hover {
+    background: #334155;
+}
+
+.cart-address-actions {
+    display: flex;
+    gap: 6px;
+}
+
+.add-address-btn {
+    padding: 6px 10px;
+    background: #ffffff;
+    color: #172033;
+    border: 1px solid #172033;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.add-address-btn:hover {
+    background: #f1f5f9;
+}
+
+.add-address-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.add-address-form input {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    font-size: 12px;
+    outline: none;
+    background: #ffffff;
+}
+
+.add-address-form input:focus {
+    border-color: #172033;
+}
+
+.address-form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.save-address-btn {
+    padding: 9px 12px;
+    background: #172033;
+    color: #ffffff;
+    border: none;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.save-address-btn:hover {
+    background: #334155;
+}
+
+.selected-address-box {
+    margin-top: 10px;
+    padding: 9px 10px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    font-size: 12px;
+    color: #334155;
+    line-height: 1.5;
+}
+
+.saved-addresses-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.saved-address-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 11px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 12px;
+    color: #172033;
+    text-align: left;
+    line-height: 1.45;
+    cursor: pointer;
+    transition: 0.15s ease;
+}
+
+.saved-address-item:hover {
+    border-color: #172033;
+    background: #f1f5f9;
+}
+
+.saved-address-item.selected {
+    border-color: #172033;
+    background: #e2e8f0;
+    font-weight: 600;
+}
+
+.address-check {
+    color: #15803d;
+    font-weight: 700;
+}
+
+.address-helper-text {
+    font-size: 12px;
+    color: #64748b;
+    margin: 4px 0 0;
+}
+
+.address-error-text {
+    font-size: 12px;
+    color: #dc2626;
+    margin: 4px 0 0;
+}
+
 .secure-checkout {
     text-align: center;
     color: #94a3b8;

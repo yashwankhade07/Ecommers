@@ -1,8 +1,17 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
+import axios from "axios";
 import ProductCard from "../../components/ProductCard";
 import "./Home.css";
 
-const Home = () => {
+const Home = ({ API_URL }) => {
+
+    const api = axios.create({
+        baseURL: API_URL || import.meta.env.VITE_API_URL || "http://localhost:3000/api/v1",
+        withCredentials: true
+    });
+
+    const [products, setProducts] = useState([]);
+    const [loading, setLoading] = useState(true);
 
     // Temporary categories
     const categories = [
@@ -12,77 +21,30 @@ const Home = () => {
         { id: 4, name: "Lifestyle", icon: "🎒" }
     ];
 
-    // Temporary featured products
-    const featuredProducts = [
-        {
-            _id: 1,
-            name: "Wireless Headphones",
-            price: 1999,
-            discount: 15,
-            image: "https://placehold.co/300x250",
-            category: "Electronics"
-        },
-        {
-            _id: 2,
-            name: "Smart Watch",
-            price: 2499,
-            discount: 10,
-            image: "https://placehold.co/300x250",
-            category: "Accessories"
-        },
-        {
-            _id: 3,
-            name: "Running Shoes",
-            price: 1599,
-            discount: 20,
-            image: "https://placehold.co/300x250",
-            category: "Fashion"
-        },
-        {
-            _id: 4,
-            name: "Travel Backpack",
-            price: 999,
-            discount: 5,
-            image: "https://placehold.co/300x250",
-            category: "Lifestyle"
-        }
-    ];
+    useEffect(() => {
+        const fetchProducts = async () => {
+            try {
+                setLoading(true);
+                const res = await api.get("/product/all-products");
+                if (res.data?.success && Array.isArray(res.data.data)) {
+                    const activeProducts = res.data.data.filter(
+                        (p) => p.isActive !== false
+                    );
+                    setProducts(activeProducts);
+                }
+            } catch (error) {
+                console.error("Failed to fetch products:", error);
+            } finally {
+                setLoading(false);
+            }
+        };
 
-    // Temporary latest products
-    const latestProducts = [
-        {
-            _id: 5,
-            name: "Bluetooth Speaker",
-            price: 1499,
-            discount: 10,
-            image: "https://placehold.co/300x250",
-            category: "Electronics"
-        },
-        {
-            _id: 6,
-            name: "Casual T-Shirt",
-            price: 799,
-            discount: 5,
-            image: "https://placehold.co/300x250",
-            category: "Fashion"
-        },
-        {
-            _id: 7,
-            name: "Leather Wallet",
-            price: 599,
-            discount: 10,
-            image: "https://placehold.co/300x250",
-            category: "Accessories"
-        },
-        {
-            _id: 8,
-            name: "Laptop Bag",
-            price: 1299,
-            discount: 15,
-            image: "https://placehold.co/300x250",
-            category: "Lifestyle"
-        }
-    ];
+        fetchProducts();
+    }, []);
+
+    const featuredProducts = products.slice(0, 4);
+    const latestProducts =
+        products.length > 4 ? products.slice(4, 8) : products.slice(0, 4);
 
     return (
         <div className="home-page">
@@ -167,12 +129,19 @@ const Home = () => {
 
                 <div className="home-product-grid">
 
-                    {featuredProducts.map((product) => (
-                        <ProductCard
-                            key={product._id}
-                            product={product}
-                        />
-                    ))}
+                    {loading ? (
+                        <p>Loading products...</p>
+                    ) : featuredProducts.length > 0 ? (
+                        featuredProducts.map((product) => (
+                            <ProductCard
+                                key={product._id}
+                                product={product}
+                                API_URL={API_URL}
+                            />
+                        ))
+                    ) : (
+                        <p>No products available yet.</p>
+                    )}
 
                 </div>
 
@@ -219,12 +188,19 @@ const Home = () => {
 
                 <div className="home-product-grid">
 
-                    {latestProducts.map((product) => (
-                        <ProductCard
-                            key={product._id}
-                            product={product}
-                        />
-                    ))}
+                    {loading ? (
+                        <p>Loading products...</p>
+                    ) : latestProducts.length > 0 ? (
+                        latestProducts.map((product) => (
+                            <ProductCard
+                                key={product._id}
+                                product={product}
+                                API_URL={API_URL}
+                            />
+                        ))
+                    ) : (
+                        <p>No products available yet.</p>
+                    )}
 
                 </div>
 

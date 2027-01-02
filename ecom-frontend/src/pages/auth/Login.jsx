@@ -5,7 +5,11 @@ import { Link } from "react-router-dom"
 import { useState } from "react";
 import axios from "axios"
 
-const Login = () => {
+const Login = ({API_URL}) => {
+    const api = axios.create({
+    baseURL: "http://localhost:3000/api/v1",
+    withCredentials: true
+});
     const [email, setEmail] = useState("")
     const [password, setPassword] = useState("")
     const navigate = useNavigate()
@@ -16,7 +20,7 @@ const Login = () => {
              email: email,
              password:password
          }
-         const res = await axios.post("http://localhost:3000/api/v1/auth/login",data)
+         const res = await api.post(`/auth/login`,data,)
          console.log(res)
          if (res.data.success) {
              res.data.data.user.role==="user"?navigate("/shop"):navigate("/admin")
